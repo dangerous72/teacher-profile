@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профіль викладача університету</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="main-header">
+        <h1>Профіль викладача університету</h1>
+    </header>
+
+    <main class="container">
+        <!-- Основна картка -->
+        <section class="card profile-main">
+            <img src="photo.png" alt="Фірсов Олександр Дмитрович" class="profile-img">
+            <div class="profile-text">
+                <h2>Фірсов Олександр Дмитрович</h2>
+                <p class="subtitle">Доцент кафедри комп'ютерних наук та інженерії програмного забезпечення</p>
+                <p class="email">Email: firsov@ust.dp.ua</p>
+                <button class="btn-info" onclick="scrollToDetails()">Показати більше інформації</button>
+            </div>
+        </section>
+
+        <!-- Дисципліни -->
+        <section class="card">
+            <h3>Викладацькі дисципліни</h3>
+            <ul class="subjects-list">
+                <li>Візуальне програмування</li>
+                <li>Чисельні методи</li>
+                <li>Операційні системи</li>
+                <li>Фізика</li>
+                <li>ASP.NET</li>
+                <li>WEB-технології</li>
+                <li>Системний аналіз</li>
+                <li>Керування вимогами до ПЗ</li>
+                <li>Моделювання транспортних систем</li>
+            </ul>
+        </section>
+
+        <!-- Детальна інформація -->
+        <section id="details" class="card">
+            <h3>Детальна інформація про викладача</h3>
+            <div class="details-content">
+                <p><strong>Освіта:</strong> У 1995 році закінчив Дніпропетровський державний університет за спеціальністю «Фізика» та спеціалізацією «Автоматизація фізичного експерименту».</p>
+                <p><strong>Аспірантура:</strong> У 2001 році закінчив аспірантуру за спеціальністю 01.05.02.</p>
+                <p><strong>Науковий ступінь:</strong> У 2003 році отримав ступінь кандидата фізико-математичних наук, захистивши дисертацію на тему «Моделі і методи паралельних упорядкувань».</p>
+                <p><strong>Кар'єра:</strong> Працює у різних університетах та кафедрах з 2004 року, включаючи системний аналіз, кібернетику, транспортні технології та інформаційні системи.</p>
+                <p><strong>Наукові інтереси:</strong> оптимізація логістичних процесів, системний аналіз, технології програмування, паралельні обчислення, штучний інтелект.</p>
+                <p><strong>Міжнародні проекти:</strong> Intel Virtuoso (2004), TEMPUS ECESIS (2007-2009), Horizon 2020.</p>
+                <p><strong>Гранти та дослідження:</strong> участь у міжнародних дослідницьких програмах з квантових обчислень та AI.</p>
+                <p><strong>Керівництво:</strong> керує бакалаврськими та магістерськими роботами.</p>
+                <p><strong>Публікації:</strong> понад 30 наукових праць у Scopus, Web of Science та міжнародних конференціях.</p>
+                <p><strong>Контакти:</strong> firsov@ust.dp.ua</p>
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
