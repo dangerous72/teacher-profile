@@ -5,6 +5,59 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Профіль викладача університету</title>
     <link rel="stylesheet" href="style.css">
+    <style>
+        /* Стили для кастомного интерактивного окна навигации */
+        .dom-navigator-box {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #ffffff;
+            border: 2px solid #1a2b3c;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            z-index: 9999;
+            max-width: 320px;
+            font-family: Arial, sans-serif;
+            transition: all 0.3s ease;
+        }
+        .dom-navigator-box h4 {
+            margin: 0 0 10px 0;
+            color: #1a2b3c;
+            font-size: 1.1em;
+            border-bottom: 2px solid #f0f2f5;
+            padding-bottom: 5px;
+        }
+        .dom-node-info {
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-left: 4px solid #3498db;
+            font-family: monospace;
+            margin-bottom: 15px;
+            word-break: break-all;
+            font-size: 0.95em;
+        }
+        .dom-navigator-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        .dom-btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85em;
+            transition: background 0.2s;
+        }
+        .dom-btn-next { background: #2ecc71; color: white; }
+        .dom-btn-next:hover { background: #27ae60; }
+        .dom-btn-prev { background: #95a5a6; color: white; }
+        .dom-btn-prev:hover { background: #7f8c8d; }
+        .dom-btn-exit { background: #e74c3c; color: white; }
+        .dom-btn-exit:hover { background: #c0392b; }
+    </style>
 </head>
 <body>
 
@@ -13,7 +66,6 @@
     </header>
 
     <main class="container">
-        <!-- Основна картка -->
         <section class="card profile-main">
             <img src="photo.png" alt="Фірсов Олександр Дмитрович" class="profile-img">
             <div class="profile-text">
@@ -24,7 +76,6 @@
             </div>
         </section>
 
-        <!-- Дисципліни -->
         <section class="card">
             <h3>Викладацькі дисципліни</h3>
             <ul class="subjects-list">
@@ -40,11 +91,10 @@
             </ul>
         </section>
 
-        <!-- Детальна інформація -->
         <section id="details" class="card">
             <h3>Детальна інформація про викладача</h3>
             <div class="details-content">
-                <p><strong>Освіта:</strong> У 1995 році закінчив Дніпропетровський державний університет за спеціальністю «Фізика» та спеціалізацією «Автоматизація фізичного експерименту».</p>
+                <p><strong>Освіта:</strong> У 1995 році закінчив Дніпропетровський державний университет за спеціальністю «Фізика» та спеціалізацією «Автоматизація фізичного експерименту».</p>
                 <p><strong>Аспірантура:</strong> У 2001 році закінчив аспірантуру за спеціальністю 01.05.02.</p>
                 <p><strong>Науковий ступінь:</strong> У 2003 році отримав ступінь кандидата фізико-математичних наук, захистивши дисертацію на тему «Моделі і методи паралельних упорядкувань».</p>
                 <p><strong>Кар'єра:</strong> Працює у різних університетах та кафедрах з 2004 року, включаючи системний аналіз, кібернетику, транспортні технології та інформаційні системи.</p>
@@ -58,6 +108,143 @@
         </section>
     </main>
 
-    <script src="script.js"></script>
+    <script>
+        function scrollToDetails() {
+            const detailsSection = document.getElementById('details');
+            detailsSection.scrollIntoView({ behavior: 'smooth' });
+            
+            detailsSection.style.backgroundColor = '#f9f9f9';
+            setTimeout(() => {
+                detailsSection.style.backgroundColor = 'white';
+            }, 1000);
+        }
+
+        // Навігація по DOM-дереву через функції зворотного виклику (Callbacks)
+        document.addEventListener("DOMContentLoaded", () => {
+            const nodesToVisit = [];
+            let currentActiveNode = null;
+            let originalStyle = "";
+
+            // 1. Рекурсивний збір вузлів
+            function collectElements(node) {
+                if (node.nodeType === Node.ELEMENT_NODE) {
+                    const tagName = node.tagName.toLowerCase();
+                    if (['header', 'h1', 'main', 'section', 'img', 'div', 'h2', 'p', 'button', 'h3', 'ul', 'li', 'strong'].includes(tagName)) {
+                        nodesToVisit.push(node);
+                    }
+                }
+                for (let i = 0; i < node.childNodes.length; i++) {
+                    collectElements(node.childNodes[i]);
+                }
+            }
+            collectElements(document.body);
+
+            // 2. Форматування тексту для відображення у вікні
+            function getNodeInfo(node) {
+                const tagName = `&lt;${node.tagName.toLowerCase()}&gt;`;
+                let preview = "";
+
+                if (node.tagName.toLowerCase() === 'img') {
+                    preview = ` [src="${node.getAttribute('src')}"]`;
+                } else {
+                    let text = "";
+                    for (let child of node.childNodes) {
+                        if (child.nodeType === Node.TEXT_NODE) {
+                            text += child.textContent.trim();
+                        }
+                    }
+                    if (text) {
+                        const words = text.split(/\s+/);
+                        preview = ` "${words[0]}${words.length > 1 ? '...' : ''}"`;
+                    }
+                }
+                return `${tagName}${preview}`;
+            }
+
+            // 3. Динамічне створення інтерфейсу в кутку екрану
+            const navBox = document.createElement('div');
+            navBox.className = 'dom-navigator-box';
+            navBox.innerHTML = `
+                <h4>Навігатор по DOM-дереву</h4>
+                <div class="dom-node-info" id="domNodeInfo">Завантаження...</div>
+                <div class="dom-navigator-buttons" id="domNavButtons"></div>
+            `;
+            document.body.appendChild(navBox);
+
+            const infoDiv = document.getElementById('domNodeInfo');
+            const buttonsDiv = document.getElementById('domNavButtons');
+
+            // 4. Головна функція навігації, що використовує механізм CALLBACK
+            function navigateDOM(index, callback) {
+                // Скидаємо попередню підсвітку
+                if (currentActiveNode) {
+                    currentActiveNode.style.outline = originalStyle;
+                    currentActiveNode.style.backgroundColor = "";
+                }
+
+                if (index < 0 || index >= nodesToVisit.length) {
+                    infoDiv.innerHTML = "Обхід дерева завершено!";
+                    buttonsDiv.innerHTML = `<button class="dom-btn dom-btn-exit" onclick="location.reload()">Повторити</button>`;
+                    return;
+                }
+
+                // Встановлюємо нову підсвітку
+                currentActiveNode = nodesToVisit[index];
+                originalStyle = currentActiveNode.style.outline;
+                
+                // Яскраво виділяємо елемент на сторінці
+                currentActiveNode.style.outline = "4px dashed #ff007c";
+                currentActiveNode.style.backgroundColor = "rgba(255, 0, 124, 0.15)";
+                
+                // Плавно скролимо екран до елемента
+                currentActiveNode.scrollIntoView({ behavior: "smooth", block: "center" });
+
+                // Оновлюємо текст у віконці
+                infoDiv.innerHTML = getNodeInfo(currentActiveNode);
+
+                // Оновлюємо кнопки та вішаємо на них callback-функції
+                if (index === 0) {
+                    // Перший вузол сторінки
+                    buttonsDiv.innerHTML = `
+                        <button class="dom-btn dom-btn-exit" id="btnExit">Вийти</button>
+                        <button class="dom-btn dom-btn-next" id="btnNext">Вперед &rarr;</button>
+                    `;
+                    document.getElementById('btnNext').onclick = () => callback(index + 1, callback);
+                    document.getElementById('btnExit').onclick = () => {
+                        navBox.remove();
+                        currentActiveNode.style.outline = originalStyle;
+                        currentActiveNode.style.backgroundColor = "";
+                    };
+                } else if (index === nodesToVisit.length - 1) {
+                    // Останній вузол сторінки
+                    buttonsDiv.innerHTML = `
+                        <button class="dom-btn dom-btn-prev" id="btnPrev">&larr; Назад</button>
+                        <button class="dom-btn dom-btn-exit" id="btnExit">Завершити</button>
+                    `;
+                    document.getElementById('btnPrev').onclick = () => callback(index - 1, callback);
+                    document.getElementById('btnExit').onclick = () => {
+                        navBox.remove();
+                        currentActiveNode.style.outline = originalStyle;
+                        currentActiveNode.style.backgroundColor = "";
+                    };
+                } else {
+                    // Усі проміжні вузли сторінки
+                    buttonsDiv.innerHTML = `
+                        <button class="dom-btn dom-btn-prev" id="btnPrev">&larr; Назад</button>
+                        <button class="dom-btn dom-btn-next" id="btnNext">Вперед &rarr;</button>
+                    `;
+                    document.getElementById('btnNext').onclick = () => callback(index + 1, callback);
+                    document.getElementById('btnPrev').onclick = () => callback(index - 1, callback);
+                }
+            }
+
+            // Старт навігації через 1.5 секунди
+            setTimeout(() => {
+                if (nodesToVisit.length > 0) {
+                    navigateDOM(0, navigateDOM);
+                }
+            }, 1500);
+        });
+    </script>
 </body>
 </html>
